@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seykolig Pro - Dünyanın Futbolu</title>
+    <style>
+        /* Genel Temeller */
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #ffffff;
+            --accent-color: #ff4500; /* Varsayılan Turuncu */
+            --sub-text: #aaa;
+        }
+
+        /* Taraftar Modu Renkleri */
+        body.gs-mode {
+            --accent-color: #db2c2c; /* Kırmızı */
+            --theme-gold: #f4b41a; /* Sarı */
+            background-color: #120202;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            transition: all 0.5s ease;
+        }
+
+        /* GİRİŞ EKRANI (AÇILIŞ SORUSU) */
+        #welcome-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #0b0b0b;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s ease;
+        }
+
+        .welcome-box {
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid #333;
+            max-width: 400px;
+        }
+
+        .welcome-logo {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ff4500;
+            margin-bottom: 20px;
+        }
+
+        .team-select-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-gs { background: linear-gradient(90deg, #db2c2c, #f4b41a); color: white; }
+        .btn-other { background: #333; color: white; }
+        .btn-gs:hover, .btn-other:hover { transform: scale(1.03); }
+
+        /* ANA SİTE ARAYÜZÜ */
+        header {
+            background-color: var(--card-bg);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--accent-color);
+        }
+
+        .logo-area {
+            font-size: 26px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        body.gs-mode .logo-area {
+            color: var(--theme-gold);
+            text-shadow: 2px 2px #db2c2c;
+        }
+
+        /* Arama Bölgesi */
+        .search-container {
+            flex-grow: 0.5;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid #444;
+            background: #2a2a2a;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            padding: 0 15px;
+        }
+
+        /* SOL PANEL: ÖNE ÇIKANLAR VE LİGLER */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .section-box {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .section-title {
+            margin-top: 0;
+            font-size: 16px;
+            text-transform: uppercase;
+            color: var(--accent-color);
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
+        }
+
+        .item-list {
+            list-style: none;
+            padding: 0;
+            margin: 10px 0 0 0;
+        }
+
+        .item-list li {
+            padding: 8px 5px;
+            border-bottom: 1px solid #2a2a2a;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .item-list li:hover {
+            color: var(--accent-color);
+        }
+
+        /* SAĞ PANEL: DETAYLAR VE MAÇLAR */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Oyuncu Profilleri Kartları */
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 15px;
+        }
+
+        .player-card {
+            background: #222;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid #333;
+            transition: 0.3s;
+        }
+
+        .player-card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-3px);
+        }
+
+        .player-img {
+            width: 70px;
+            height: 70px;
+            background: #444;
+            border-radius: 50%;
+            margin: 0 auto 10px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        /* Canlı Skor Alanı */
+        .score-widget-box {
+            background: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- GİRİŞ EKRANI -->
+    <div id="welcome-screen">
+        <div class="welcome-box">
+            <div class="welcome-logo">⚽ SEYKOLİG</div>
+            <p>Seykolig Dünyasına Hoş Geldin! Hangi taraftar modunda devam etmek istersin?</p>
+            <button class="team-select-btn btn-gs" onclick="selectMode('gs')">GALATASARAY MODU (Sarı-Kırmızı)</button>
+            <button class="team-select-btn btn-other" onclick="selectMode('standart')">Standart Karanlık Mod</button>
+        </div>
+    </div>
+
+    <!-- ANA SİTE -->
+    <header>
+        <div class="logo-area">⚽ SEYKOLİG</div>
+        <div class="search-container">
+            <input type="text" class="search-bar" placeholder="Takım, Lig veya Oyuncu Ara (Örn: Galatasaray, Barış Alper, Süper Lig)">
+        </div>
+        <div>Canlı Destek: Aktif</div>
+    </header>
+
+    <div class="container">
+        
+        <!-- SOL TARAF: LİGLER VE ÖNE ÇIKAN TAKIMLAR -->
+        <div class="sidebar">
+            
+            <!-- Öne Çıkanlar Bölgesi -->
+            <div class="section-box">
+                <h3 class="section-title">⭐ Öne Çıkanlar</h3>
+                <ul class="item-list">
+                    <li onclick="alert('Türkiye A Milli Takım Kadrosu ve Transfer Gelişmeleri Yükleniyor...')">🇹🇷 Türkiye Milli Takımı</li>
+                    <li onclick="alert('Galatasaray Takım Sayfası, Kadro Geçmişi ve Transferleri')">🦁 Galatasaray</li>
+                    <li onclick="alert('Trendyol Süper Lig Takımları')">🏆 Trendyol Süper Lig</li>
+                </ul>
+            </div>
+
+            <!-- Ligler ve Turnuvalar -->
+            <div class="section-box">
+                <h3 class="section-title">🏆 Ligler & Turnuvalar</h3>
+                <ul class="item-list">
+                    <li>🌍 FIFA Dünya Kupası</li>
+                    <li>🇪🇺 UEFA Uluslar Ligi</li>
+                    <li>🇹🇷 Ziraat Türkiye Kupası</li>
+                    <li>🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier Lig</li>
+                    <li>🇪🇸 La Liga</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SAĞ TARAF: VİTRİN VE CANLI MAÇLAR -->
+        <div class="main-content">
+            
+            <!-- Öne Çıkan 5-6 Oyuncu Bölümü -->
+            <div class="section-box">
+                <h3 class="section-title">🔥 Haftanın Öne Çıkan Yıldızları</h3>
+                <div class="players-grid">
+                    
+                    <!-- Oyuncu 1 -->
+                    <div class="player-card" onclick="alert('Barış Alper Yılmaz\nYaş: 26\nKonum: Sağ Kanat / Forvet\nGüncel Takım: Galatasaray\nDoğum Yeri: Rize\nTransfer Geçmişi: Keçiörengücü -> Galatasaray')">
+                        <div class="player-img">🏃‍♂️</div>
+                        <div style="font-weight: bold;">Barış Alper</div>
+                        <div style="font-size: 12px; color: var(--sub-text);">Galatasaray</div>
+                    </div>
+
+                    <!-- Oyuncu 2 -->
+                    <div class="player-card" onclick="alert('Arda Güler\nYaş: 21\nKonum: On Numara\nGüncel Takım: Real Madrid\nDoğum Yeri: Ankara\nTransfer Geçmişi: Fenerbahçe -> Real Madrid')">
+                        <div class="player-img">🪄</div>
+                        <div style="font-weight: bold;">Arda Güler</div>
+                        <div style="font-size: 12px; color: var(--sub-text);">Real Madrid</div>
+                    </div>
+
+                    <!-- Oyuncu 3 -->
+                    <div class="player-card" onclick="alert('Ferdi Kadıoğlu\nYaş: 26\nKonum: Sol Bek\nGüncel Takım: Brighton\nDoğum Yeri: Hollanda\nTransfer Geçmişi: Fenerbahçe -> Brighton')">
+                        <div class="player-img">🛡️</div>
+                        <div style="font-weight: bold;">Ferdi Kadıoğlu</div>
+                        <div style="font-size: 12px; color: var(--sub-text);">Brighton</div>
+                    </div>
+
+                    <!-- Oyuncu 4 -->
+                    <div class="player-card" onclick="alert('Hakan Çalhanoğlu\nYaş: 32\nKonum: Orta Saha\nGüncel Takım: Inter\nDoğum Yeri: Almanya\nTransfer Geçmişi: Milan -> Inter')">
+                        <div class="player-img">🎯</div>
+                        <div style="font-weight: bold;">Hakan Çalhanoğlu</div>
+                        <div style="font-size: 12px; color: var(--sub-text);">Inter</div>
+                    </div>
+
+                    <!-- Oyuncu 5 -->
+                    <div class="player-card" onclick="alert('Semih Kılıçsoy\nYaş: 20\nKonum: Forvet\nGüncel Takım: Beşiktaş\nDoğum Yeri: İstanbul\nTransfer Geçmişi: Beşiktaş Altyapı')">
+                        <div class="player-img">⚡</div>
+                        <div style="font-weight: bold;">Semih Kılıçsoy</div>
+                        <div style="font-size: 12px; color: var(--sub-text);">Beşiktaş</div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Canlı Maç Skor Widget'ı -->
+            <div class="score-widget-box">
+                <div style="background: #2a2a2a; padding: 10px; font-weight: bold; font-size: 14px; border-bottom: 1px solid #333;">
+                    📺 CANLI MAÇ MERKEZİ (Anlık Gerçek Skorlar)
+                </div>
+                <iframe 
+                    src="https://www.scoreaxis.com/widget/live-scores?autoHeight=1&bodyBg=%231e1e1e&textColor=%23ffffff&linkTextColor=%23ff4500&matchBg=%232a2a2a&matchHoverBg=%23333333&font=Segoe%20UI" 
+                    width="100%" 
+                    height="500" 
+                    style="border: none;" 
+                    loading="lazy">
+                </iframe>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Giriş ekranında taraftar modu seçme fonksiyonu
+        function selectMode(mode) {
+            if(mode === 'gs') {
+                document.body.classList.add('gs-mode');
+            }
+            // Giriş ekranını kapatıp ana siteyi gösterme
+            document.getElementById('welcome-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('welcome-screen').style.display = 'none';
+            }, 500);
+        }
+    </script>
+</body>
+</html>
